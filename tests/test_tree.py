@@ -684,8 +684,10 @@ def test_the_command_will_not_write_over_the_database_by_another_name(
 
     sample(tmp_path)
     db = tmp_path / "audit.db"
-    os.link(db, tmp_path / "AUDIT.DB")
-    assert main(["tree", "--db", str(db), "--out", str(tmp_path / "AUDIT.DB")]) == 2
+    other = tmp_path / "AUDIT.DB"
+    if not other.exists():  # a case-sensitive disk: make the other name a hard link
+        os.link(db, other)
+    assert main(["tree", "--db", str(db), "--out", str(other)]) == 2
     assert "names the database itself" in capsys.readouterr().err
 
 
